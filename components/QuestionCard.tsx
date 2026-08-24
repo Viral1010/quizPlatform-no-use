@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Eye, CheckCircle2 } from 'lucide-react'
-import { Question } from '@/lib/types'
+import { Question, Theme, defaultTheme } from '@/lib/types'
 import Timer from './Timer'
 
 interface QuestionCardProps {
@@ -16,6 +16,8 @@ interface QuestionCardProps {
    * automatically as soon as the question loads.
    */
   recordMode?: boolean
+  /** Visual theme: optional background photo and larger-text toggle. */
+  theme?: Theme
   /** Called when the countdown expires. */
   onExpire?: () => void
 }
@@ -23,6 +25,7 @@ interface QuestionCardProps {
 export default function QuestionCard({
   question,
   recordMode = false,
+  theme = defaultTheme,
   onExpire,
 }: QuestionCardProps) {
   // In record mode we start with options hidden and the timer paused.
@@ -44,8 +47,34 @@ export default function QuestionCard({
     setOptionsRevealed(true)
   }
 
+  const hasBackground = Boolean(theme.backgroundImage)
+
+  // Larger-text theme option bumps question and option font sizes.
+  const questionTextClass = theme.largeText
+    ? 'text-3xl sm:text-4xl'
+    : 'text-xl sm:text-2xl'
+  const optionTextClass = theme.largeText ? 'text-lg sm:text-xl' : 'text-base'
+
   return (
-    <div className="w-full max-w-2xl rounded-2xl bg-slate-800 p-6 shadow-xl ring-1 ring-slate-700">
+    <div
+      className={`relative w-full max-w-2xl overflow-hidden rounded-2xl p-6 shadow-xl ring-1 ring-slate-700 ${
+        hasBackground ? 'bg-slate-900' : 'bg-slate-800'
+      }`}
+    >
+      {/* Background photo backdrop with a dark overlay for legibility. */}
+      {hasBackground && (
+        <>
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url(${theme.backgroundImage})` }}
+            aria-hidden="true"
+          />
+          <div className="absolute inset-0 bg-slate-950/70" aria-hidden="true" />
+        </>
+      )}
+
+      {/* Content sits above the backdrop. */}
+      <div className="relative z-10">
       {recordMode && (
         <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-red-500/10 px-3 py-1 text-xs font-medium text-red-400">
           <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse-fast" />
@@ -53,7 +82,7 @@ export default function QuestionCard({
         </div>
       )}
 
-      <h2 className="text-xl font-semibold leading-snug text-slate-50 sm:text-2xl">
+      <h2 className={`font-semibold leading-snug text-slate-50 ${questionTextClass}`}>
         {question.text}
       </h2>
 
@@ -77,7 +106,7 @@ export default function QuestionCard({
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-600 text-sm font-semibold text-white">
                     {optionLabels[index]}
                   </span>
-                  <span className="text-slate-100">{option}</span>
+                  <span className={`text-slate-100 ${optionTextClass}`}>{option}</span>
                 </button>
               </li>
             ))}
@@ -108,6 +137,7 @@ export default function QuestionCard({
           Correct answer: {optionLabels[question.correctIndex]}. {question.options[question.correctIndex]}
         </div>
       )}
+      </div>
     </div>
   )
 }

@@ -3,10 +3,13 @@
 import { useState } from 'react'
 import { Video, ChevronRight, RotateCcw } from 'lucide-react'
 import QuestionCard from '@/components/QuestionCard'
+import ThemePanel from '@/components/ThemePanel'
 import { sampleQuestions } from '@/lib/sampleQuiz'
+import { Theme, defaultTheme } from '@/lib/types'
 
 export default function Home() {
   const [recordMode, setRecordMode] = useState(true)
+  const [theme, setTheme] = useState<Theme>(defaultTheme)
   const [index, setIndex] = useState(0)
   // Bump this to force a fresh QuestionCard (re-hides options, resets timer).
   const [round, setRound] = useState(0)
@@ -45,11 +48,14 @@ export default function Home() {
         </label>
       </div>
 
+      <ThemePanel theme={theme} onChange={setTheme} />
+
       <QuestionCard
         // key forces a remount so option-reveal + timer reset per question/mode.
         key={`${question.id}-${round}`}
         question={question}
         recordMode={recordMode}
+        theme={theme}
       />
 
       <div className="flex w-full max-w-2xl items-center justify-between">
